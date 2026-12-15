@@ -148,6 +148,8 @@ RUN mkdir -p /tmp/build && cd /tmp/build && \
         -DBUILD_SHARED_LIBS=ON \
         -DCP2K_USE_MPI=ON \
         -DCP2K_USE_OPENMP=ON \
+        -DCP2K_USE_FFTW3=ON \
+        -DCP2K_ENABLE_FFTW3_OPENMP_SUPPORT=ON \
         -DCP2K_USE_TBLITE=ON \
         -DCP2K_BLAS_VENDOR=OpenBLAS \
         -DCP2K_SCALAPACK_VENDOR=GENERIC \
@@ -160,6 +162,7 @@ RUN mkdir -p /tmp/build && cd /tmp/build && \
     cmake --install _build --prefix /opt/cp2k && \
     test -f /opt/cp2k/lib/libcp2k.so || { echo "ERROR: /opt/cp2k/lib/libcp2k.so not found" >&2; ls -la /opt/cp2k/lib || true; exit 1; } && \
     (ldd /opt/cp2k/lib/libcp2k.so | grep -q "libtblite.so" || { echo "ERROR: libtblite.so not linked in libcp2k.so" >&2; ldd /opt/cp2k/lib/libcp2k.so; exit 1; }) && \
+    (ldd /opt/cp2k/lib/libcp2k.so | grep -q "libfftw3" || { echo "ERROR: libfftw3 not linked in libcp2k.so" >&2; ldd /opt/cp2k/lib/libcp2k.so; exit 1; }) && \
     (find /opt/cp2k/include -name "libcp2k.h" | grep -q . || { echo "ERROR: libcp2k.h not found under /opt/cp2k/include" >&2; exit 1; }) && \
     rm -rf /tmp/build
 

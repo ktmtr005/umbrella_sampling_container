@@ -23,7 +23,19 @@ if [ "$MPI_COUNT" -ne 1 ]; then
     echo "ERROR: Expected exactly 1 libmpi.so linkage, found $MPI_COUNT"
     exit 1
 fi
-echo "PASS: All required shared libraries resolved with single MPI linkage."
+
+CP2K_LDD_OUT=$(ldd /opt/cp2k/lib/libcp2k.so)
+if ! echo "$CP2K_LDD_OUT" | grep -q "libfftw3"; then
+    echo "ERROR: Expected library libfftw3 not linked in libcp2k.so!"
+    exit 1
+fi
+
+CP2K_VERSION_OUT=$(cp2k.psmp --version 2>&1 || true)
+if ! echo "$CP2K_VERSION_OUT" | grep -qi "fftw3"; then
+    echo "ERROR: fftw3 not enabled in cp2k.psmp --version!"
+    exit 1
+fi
+echo "PASS: All required shared libraries resolved with single MPI linkage (including CP2K FFTW3)."
 
 echo "=== 2. PLUMED Integration Check ==="
 MDRUN_HELP=$(gmx_mpi mdrun -h -hidden 2>&1 || true)

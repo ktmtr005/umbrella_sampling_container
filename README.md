@@ -11,7 +11,7 @@ Rocky Linux 9 をベースに、統一された OpenMPI スタック上で **ASE
 | ScaLAPACK | `2.2.0` (`SCALAPACK_VERSION`) | OpenBLAS + LAPACK |
 | tblite | `0.4.0` (`TBLITE_VERSION`) | GFN2-xTB エンジン (OpenMP) |
 | DBCSR | `2.8.0` (`DBCSR_VERSION`) | MPI + OpenMP |
-| CP2K | `2025.2` (`CP2K_VERSION`) | `libcp2k.so` + `cp2k.psmp` (tblite 有効) |
+| CP2K | `2025.2` (`CP2K_VERSION`) | `libcp2k.so` + `cp2k.psmp` (`tblite`, `FFTW3` 有効) |
 | PLUMED | `2.9.2` (`PLUMED_VERSION`) | MPI 対応, 全モジュール有効 |
 | GROMACS | `2024.2` (`GROMACS_VERSION`) | PLUMED パッチ適用, `GMX_MPI=ON`, `GMX_CP2K=ON` |
 | Python パッケージ | - | `mpi4py` (コンテナ内 `mpicc` でビルド), `numpy`, `scipy`, `ase` |
@@ -94,7 +94,7 @@ docker run --rm ktmtrtr/qmmm-neb-us:latest /opt/bin/verify_container.sh
 `verify_container.sh` は以下の 4 項目を順に検証し、すべて成功すると終了コード `0` で終了します。
 
 1. **動的ライブラリと MPI リンクの確認**
-   `ldd /opt/gromacs/bin/gmx_mpi` を確認し、`libcp2k.so`・`libtblite.so`・`libmpi.so`・`libgomp.so` が解決されていること、および `libmpi.so` が単一リンクであることを検証します。
+   `ldd /opt/gromacs/bin/gmx_mpi` を確認し、`libcp2k.so`・`libtblite.so`・`libmpi.so`・`libgomp.so` が解決されていること、および `libmpi.so` が単一リンクであることを検証します。あわせて `ldd /opt/cp2k/lib/libcp2k.so` と `cp2k.psmp --version` で CP2K の FFTW3 有効化を確認します。
 2. **PLUMED 統合の確認**
    `gmx_mpi mdrun -h -hidden` の出力に `-plumed` オプションが含まれることを確認します。
 3. **Python / ASE / mpi4py の動作確認**
